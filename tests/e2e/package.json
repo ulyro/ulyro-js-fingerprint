@@ -1,0 +1,18 @@
+{
+  "name": "ulyro-fingerprint-e2e",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Cross-browser end-to-end tests for @ulyro/fingerprint",
+  "type": "module",
+  "scripts": {
+    "test": "playwright test",
+    "test:chromium": "playwright test --project=chromium",
+    "test:webkit": "playwright test --project=webkit",
+    "test:install": "playwright install --with-deps"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.45.0",
+    "@ulyro/fingerprint-node": "workspace:*",
+    "http-server": "^14.1.1"
+  }
+}

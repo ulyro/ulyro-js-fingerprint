@@ -1,0 +1,134 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+  id-token: write
+  packages: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Build, publish npm, upload to CDN
+    runs-on: ubuntu-latest
+    environment: release
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+          registry-url: 'https://registry.npmjs.org'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Build
+        run: pnpm build
+
+      - name: Unit tests
+        run: pnpm test
+
+      - name: Install Playwright browsers
+        run: pnpm --filter ulyro-fingerprint-e2e exec playwright install --with-deps chromium firefox webkit
+
+      - name: E2E tests
+        run: pnpm e2e
+        env:
+          CI: '1'
+
+      - name: Publish @ulyro/fingerprint-node to npm
+        run: pnpm --filter @ulyro/fingerprint-node publish --access public --no-git-checks
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+      - name: Publish @ulyro/fingerprint to npm
+        run: pnpm --filter @ulyro/fingerprint publish --access public --no-git-checks
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+      - name: Compute SRI integrity hash
+        id: sri
+        run: |
+          UMD_PATH=packages/browser/dist/index.umd.js
+          HASH=$(openssl dgst -sha384 -binary "$UMD_PATH" | openssl base64 -A)
+          echo "sri=sha384-$HASH" >> "$GITHUB_OUTPUT"
+          echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+          echo "UMD bundle SRI hash: sha384-$HASH"
+
+      - name: Write integrity manifest
+        run: |
+          cat > /tmp/v1.integrity.json <<EOF
+          {
+            "version": "${{ steps.sri.outputs.version }}",
+            "fingerprintVersion": "ulyro-sdk-v1",
+            "tag": "${{ github.ref_name }}",
+            "sri": "${{ steps.sri.outputs.sri }}",
+            "url": "https://cdn.ulyro.com/fingerprint/v1.js",
+            "publishedAt": "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          }
+          EOF
+          cat /tmp/v1.integrity.json
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE }}
+          aws-region: eu-west-1
+
+      - name: Upload UMD bundle to S3
+        run: |
+          aws s3 cp packages/browser/dist/index.umd.js \
+            "s3://${{ secrets.CDN_BUCKET }}/fingerprint/v1.js" \
+            --cache-control "public, max-age=31536000, immutable" \
+            --content-type "application/javascript; charset=utf-8"
+          aws s3 cp packages/browser/dist/index.umd.js.map \
+            "s3://${{ secrets.CDN_BUCKET }}/fingerprint/v1.js.map" \
+            --cache-control "public, max-age=31536000, immutable" \
+            --content-type "application/json"
+          aws s3 cp /tmp/v1.integrity.json \
+            "s3://${{ secrets.CDN_BUCKET }}/fingerprint/v1.integrity.json" \
+            --cache-control "public, max-age=3600" \
+            --content-type "application/json"
+
+      - name: Invalidate CloudFront cache
+        run: |
+          aws cloudfront create-invalidation \
+            --distribution-id "${{ secrets.CDN_DISTRIBUTION_ID }}" \
+            --paths "/fingerprint/v1*"
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          body: |
+            ## SRI integrity hash for CDN bundle
+
+            Use this `integrity` attribute on any `<script>` tag loading the CDN bundle :
+
+            ```html
+            <script src="https://cdn.ulyro.com/fingerprint/v1.js"
+                    integrity="${{ steps.sri.outputs.sri }}"
+                    crossorigin="anonymous"
+                    async></script>
+            ```
+
+            The integrity manifest is also published at `https://cdn.ulyro.com/fingerprint/v1.integrity.json`.
+
+            ## npm
+
+            - [`@ulyro/fingerprint@${{ steps.sri.outputs.version }}`](https://www.npmjs.com/package/@ulyro/fingerprint)
+            - [`@ulyro/fingerprint-node@${{ steps.sri.outputs.version }}`](https://www.npmjs.com/package/@ulyro/fingerprint-node)

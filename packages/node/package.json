@@ -1,0 +1,53 @@
+{
+  "name": "@ulyro/fingerprint-node",
+  "version": "1.0.0",
+  "description": "Server-side parity helper for the Ulyro privacy-preserving fingerprint",
+  "license": "MIT",
+  "homepage": "https://github.com/ulyro/ulyro-js-fingerprint/tree/main/packages/node",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ulyro/ulyro-js-fingerprint.git",
+    "directory": "packages/node"
+  },
+  "keywords": [
+    "ulyro",
+    "fingerprint",
+    "privacy",
+    "device-id"
+  ],
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^20.12.7",
+    "tsup": "^8.0.2",
+    "typescript": "^5.4.5",
+    "vitest": "^1.6.0"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  }
+}

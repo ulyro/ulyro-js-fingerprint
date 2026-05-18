@@ -1,0 +1,27 @@
+{
+  "name": "ulyro-js-fingerprint",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Ulyro privacy-preserving JS fingerprint SDK monorepo",
+  "license": "MIT",
+  "homepage": "https://github.com/ulyro/ulyro-js-fingerprint",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ulyro/ulyro-js-fingerprint.git"
+  },
+  "scripts": {
+    "build": "pnpm -r --filter \"./packages/**\" run build",
+    "test": "pnpm -r --filter \"./packages/**\" run test",
+    "test:watch": "pnpm -r --filter \"./packages/**\" run test:watch",
+    "e2e": "pnpm --filter ulyro-fingerprint-e2e run test",
+    "typecheck": "pnpm -r --filter \"./packages/**\" run typecheck",
+    "clean": "pnpm -r exec rm -rf dist node_modules .turbo coverage"
+  },
+  "devDependencies": {
+    "typescript": "^5.4.5"
+  },
+  "packageManager": "pnpm@9.0.0",
+  "engines": {
+    "node": ">=18"
+  }
+}

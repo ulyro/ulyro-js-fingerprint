@@ -1,0 +1,14 @@
+node_modules
+dist
+coverage
+.turbo
+.DS_Store
+*.log
+playwright-report
+test-results
+.env
+.env.local
+.terraform
+*.tfstate
+*.tfstate.backup
+.terraform.lock.hcl

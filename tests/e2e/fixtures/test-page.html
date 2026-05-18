@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ulyro fingerprint test page</title>
+</head>
+<body>
+  <h1>Ulyro fingerprint test page</h1>
+  <p>This page is used by Playwright to exercise the UMD bundle.</p>
+  <pre id="output">(not generated yet)</pre>
+  <script src="/packages/browser/dist/index.umd.js"></script>
+  <script>
+    window.__generate = async function (options) {
+      const fp = await window.UlyroFingerprint.generate(options || {});
+      document.getElementById('output').textContent = JSON.stringify(fp, null, 2);
+      return fp;
+    };
+    window.__reset = function () {
+      window.UlyroFingerprint.reset();
+      document.getElementById('output').textContent = '(reset)';
+    };
+    window.__hasApi = function () {
+      return (
+        typeof window.UlyroFingerprint === 'object' &&
+        typeof window.UlyroFingerprint.generate === 'function' &&
+        typeof window.UlyroFingerprint.reset === 'function'
+      );
+    };
+  </script>
+</body>
+</html>

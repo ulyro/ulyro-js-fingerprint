@@ -1,0 +1,60 @@
+{
+  "name": "@ulyro/fingerprint",
+  "version": "1.0.0",
+  "description": "Privacy-preserving JavaScript fingerprint SDK for Ulyro",
+  "license": "MIT",
+  "homepage": "https://github.com/ulyro/ulyro-js-fingerprint/tree/main/packages/browser",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ulyro/ulyro-js-fingerprint.git",
+    "directory": "packages/browser"
+  },
+  "keywords": [
+    "ulyro",
+    "fingerprint",
+    "privacy",
+    "device-id",
+    "browser",
+    "sdk"
+  ],
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "unpkg": "./dist/index.umd.js",
+  "jsdelivr": "./dist/index.umd.js",
+  "browser": "./dist/index.umd.js",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    },
+    "./umd": "./dist/index.umd.js"
+  },
+  "sideEffects": false,
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "jsdom": "^24.0.0",
+    "tsup": "^8.0.2",
+    "typescript": "^5.4.5",
+    "vitest": "^1.6.0"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  }
+}
